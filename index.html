@@ -23,22 +23,14 @@
 </head>
 <body>
 <h1>Kalkulator Zakat</h1>
-<p class="lede">Penghasilan, mal dan perdagangan, emas, fitrah, pertanian. Nisab uang memakai 85 gram emas dengan harga yang Anda isi sendiri.</p>
+<p class="lede">Mal dan perdagangan, emas, fitrah, pertanian, dan infak sunnah dari penghasilan. Nisab uang memakai 85 gram emas dengan harga yang Anda isi sendiri.</p>
 
 <label for="harga">Harga emas per gram hari ini (Rp)</label>
 <input id="harga" inputmode="numeric" placeholder="1500000">
+<label for="perak">Harga perak per gram (Rp, boleh dikosongkan)</label>
+<input id="perak" inputmode="numeric" placeholder="25000">
 
-<h2>1. Zakat penghasilan</h2>
-<label for="gaji">Penghasilan per bulan (Rp)</label>
-<input id="gaji" inputmode="numeric" placeholder="15000000">
-<label for="cara">Dasar hitungan</label>
-<select id="cara"><option value="bruto">Bruto</option><option value="bersih">Bersih (setelah kebutuhan pokok)</option></select>
-<label for="kebutuhan">Kebutuhan pokok per bulan (Rp)</label>
-<input id="kebutuhan" inputmode="numeric" placeholder="5000000">
-<button id="b1">Hitung zakat penghasilan</button>
-<div id="h1" class="hasil"></div>
-
-<h2>2. Zakat mal dan perdagangan</h2>
+<h2>1. Zakat mal dan perdagangan</h2>
 <label for="kas">Kas dan tabungan (Rp)</label><input id="kas" inputmode="numeric" placeholder="50000000">
 <label for="emasrp">Nilai emas tersimpan (Rp)</label><input id="emasrp" inputmode="numeric" placeholder="30000000">
 <label for="piutang">Piutang (Rp)</label><input id="piutang" inputmode="numeric" placeholder="0">
@@ -48,24 +40,33 @@
 <button id="b2">Hitung zakat mal</button>
 <div id="h2" class="hasil"></div>
 
-<h2>3. Zakat emas</h2>
+<h2>2. Zakat emas</h2>
 <label for="gram">Berat emas (gram)</label><input id="gram" inputmode="decimal" placeholder="100">
 <label for="emashaul">Sudah satu tahun?</label><select id="emashaul"><option value="ya">Ya</option><option value="belum">Belum</option></select>
 <label for="perhiasan">Termasuk perhiasan yang dipakai?</label><select id="perhiasan"><option value="tidak">Tidak</option><option value="ya">Ya</option></select>
 <button id="b3">Hitung zakat emas</button>
 <div id="h3" class="hasil"></div>
 
-<h2>4. Zakat fitrah</h2>
+<h2>3. Zakat fitrah</h2>
 <label for="jiwa">Jumlah jiwa</label><input id="jiwa" inputmode="numeric" placeholder="4">
 <label for="beras">Harga beras per kg (Rp)</label><input id="beras" inputmode="numeric" placeholder="15000">
 <button id="b4">Hitung zakat fitrah</button>
 <div id="h4" class="hasil"></div>
 
-<h2>5. Zakat pertanian</h2>
+<h2>4. Zakat pertanian</h2>
+<label for="jenis">Jenis hasil</label><select id="jenis"><option value="gandum">Gandum</option><option value="jewawut">Jewawut</option><option value="kurma">Kurma</option><option value="kismis">Kismis</option><option value="lain">Lainnya (beras, jagung, sayur)</option></select>
+<label for="sha">Kilogram per sha' (konversi, bukan baku)</label><input id="sha" inputmode="decimal" value="2,176">
 <label for="panen">Hasil panen (kg)</label><input id="panen" inputmode="numeric" placeholder="1000">
 <label for="biaya">Pengairan</label><select id="biaya"><option value="ya">Berbiaya</option><option value="tidak">Tanpa biaya</option></select>
 <button id="b5">Hitung zakat pertanian</button>
 <div id="h5" class="hasil"></div>
+
+<h2>5. Infak sunnah dari penghasilan</h2>
+<p class="lede">Bukan zakat. Besarnya bebas.</p>
+<label for="gaji">Penghasilan per bulan (Rp)</label><input id="gaji" inputmode="numeric" placeholder="10000000">
+<label for="persen">Persen infak</label><select id="persen"><option value="1">1 persen</option><option value="2.5" selected>2,5 persen</option><option value="5">5 persen</option><option value="10">10 persen</option></select>
+<button id="b6">Hitung infak</button>
+<div id="h6" class="hasil"></div>
 
 <p class="lede" style="margin-top:1.6rem">Alat hitung, bukan fatwa. Nisab mengikuti harga emas yang diisi sendiri.</p>
 
@@ -85,13 +86,9 @@
     return false;
   }
   var h = function () { return el("harga").value; };
-  el("b1").addEventListener("click", function () {
-    var r = m.zakatPenghasilan({ penghasilan: el("gaji").value, hargaEmas: h(), cara: el("cara").value, kebutuhan: el("kebutuhan").value });
-    if (!salah("h1", r.salah || [])) tulis("h1", [["Nisab bulanan", rp(r.nisabBulan)], ["Zakat per bulan", rp(r.zakatBulan)], ["Zakat per tahun", rp(r.zakatTahun)]], r.catatan);
-  });
   el("b2").addEventListener("click", function () {
-    var r = m.zakatMal({ kas: el("kas").value, emasRp: el("emasrp").value, piutang: el("piutang").value, barangDagang: el("dagang").value, utang: el("utang").value, hargaEmas: h(), haul: el("haul").value === "ya" });
-    if (!salah("h2", r.salah || [])) tulis("h2", [["Harta zakat", rp(r.bruto)], ["Setelah utang", rp(r.netto)], ["Nisab", rp(r.nisab)], ["Zakat", rp(r.zakat)]], r.catatan);
+    var r = m.zakatMal({ kas: el("kas").value, emasRp: el("emasrp").value, piutang: el("piutang").value, barangDagang: el("dagang").value, utang: el("utang").value, hargaEmas: h(), hargaPerak: el("perak").value, haul: el("haul").value === "ya" });
+    if (!salah("h2", r.salah || [])) tulis("h2", [["Harta zakat", rp(r.bruto)], ["Setelah utang", rp(r.netto)], ["Nisab dipakai", rp(r.nisab)], ["Zakat", rp(r.zakat)]], r.catatan);
   });
   el("b3").addEventListener("click", function () {
     var r = m.zakatEmas({ gram: el("gram").value, hargaEmas: h(), haul: el("emashaul").value === "ya", perhiasan: el("perhiasan").value === "ya" });
@@ -102,8 +99,12 @@
     if (!salah("h4", r.salah || [])) tulis("h4", [["Zakat fitrah", r.totalKg.toLocaleString("id-ID") + " kg"], ["Setara uang", rp(r.zakatRp)]], r.catatan);
   });
   el("b5").addEventListener("click", function () {
-    var r = m.zakatPertanian({ hasilKg: el("panen").value, berbiaya: el("biaya").value === "ya" });
-    if (!salah("h5", r.salah || [])) tulis("h5", [["Nisab", r.nisabKg + " kg"], ["Zakat", r.zakatKg.toLocaleString("id-ID") + " kg"]], r.catatan);
+    var r = m.zakatPertanian({ hasilKg: el("panen").value, jenis: el("jenis").value, shaKg: el("sha").value, berbiaya: el("biaya").value === "ya" });
+    if (!salah("h5", r.salah || [])) tulis("h5", [["Nisab (5 wasaq)", r.nisabKg + " kg"], ["Zakat", r.zakatKg.toLocaleString("id-ID") + " kg"]], r.catatan);
+  });
+  el("b6").addEventListener("click", function () {
+    var r = m.infakPenghasilan({ penghasilan: el("gaji").value, persen: el("persen").value });
+    if (!salah("h6", r.salah || [])) tulis("h6", [["Infak per bulan", rp(r.infakBulan)], ["Infak per tahun", rp(r.infakTahun)]], r.catatan);
   });
 })();
 </script>
