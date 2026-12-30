@@ -84,4 +84,22 @@ cek("infak angka bertitik", z.infakPenghasilan({ penghasilan: "10.000.000", pers
 cek("harga emas nol ditolak", z.zakatMal({ kas: 10000000, hargaEmas: 0 }).salah.length > 0);
 cek("angka bertitik di mal", z.zakatMal({ kas: "200.000.000", hargaEmas: "1.500.000" }).zakat === 5000000);
 
+// --- isian TEKS desimal seperti diketik pengguna (bug 30 Des: "2,176" terbaca 2176) ---
+r = z.zakatPertanian({ hasilKg: "1000", jenis: "gandum", shaKg: "2,176", berbiaya: "ya" });
+cek("sha' teks 2,176 = 2,176 kg (bukan 2176)", r.nisabKg === 652.8 && r.zakatKg === 50);
+r = z.zakatPertanian({ hasilKg: "1000", jenis: "gandum", shaKg: "2.176", berbiaya: "ya" });
+cek("sha' teks 2.176 = 2,176 kg juga", r.nisabKg === 652.8 && r.zakatKg === 50);
+r = z.zakatPertanian({ hasilKg: "1.000", jenis: "gandum", shaKg: "2,176", berbiaya: "ya" });
+cek("hasil panen 1.000 kg tetap ribuan", r.zakatKg === 50);
+r = z.zakatFitrah({ jiwa: "4", hargaBeras: "15.000", kgPerJiwa: "2,5" });
+cek("fitrah kg per jiwa teks 2,5", r.totalKg === 10 && r.zakatRp === 150000);
+r = z.zakatFitrah({ jiwa: "4", hargaBeras: "15.000", kgPerJiwa: "2.5" });
+cek("fitrah kg per jiwa teks 2.5", r.totalKg === 10);
+r = z.infakPenghasilan({ penghasilan: "10.000.000", persen: "2,5" });
+cek("infak persen teks 2,5", r.infakBulan === 250000);
+r = z.infakPenghasilan({ penghasilan: "10.000.000", persen: "2.5" });
+cek("infak persen teks 2.5", r.infakBulan === 250000);
+r = z.zakatEmas({ gram: "100,5", hargaEmas: "1.500.000" });
+cek("emas gram teks 100,5", r.kena === true && r.zakatGram === 2.51);
+
 console.log("\n" + lulus + " uji lulus");

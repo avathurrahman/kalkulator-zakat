@@ -25,6 +25,17 @@
     return isNaN(n) ? (bawaan === undefined ? 0 : bawaan) : n;
   }
 
+  // Untuk kolom yang memang desimal (berat sha', kg per jiwa, persen): "2,176" dan "2.176" sama-sama 2,176.
+  // angka() di atas menganggap pola 1-3 digit + pemisah + 3 digit sebagai ribuan (benar untuk rupiah), jadi
+  // kolom desimal wajib memakai ini; kalau tidak "2,176" terbaca 2176 dan nisab melonjak.
+  function desimal(x, bawaan) {
+    if (x === "" || x === null || x === undefined) return bawaan;
+    if (typeof x === "number") return isNaN(x) ? bawaan : x;
+    var s = String(x).trim().replace(/[^\d.,-]/g, "").replace(",", ".");
+    var n = Number(s);
+    return isNaN(n) ? bawaan : n;
+  }
+
   function bulat(n) { return Math.round(n); }
 
   // Nisab uang: salah satu dari 85 g emas atau 595 g perak. Bila harga perak diisi, dipakai yang lebih rendah.
@@ -61,7 +72,7 @@
   }
 
   function zakatEmas(m) {
-    var gram = angka(m.gram), harga = angka(m.hargaEmas);
+    var gram = desimal(m.gram, 0), harga = angka(m.hargaEmas);
     var haul = m.haul !== false;
     var salah = [], catatan = [];
     if (gram < 0 || harga < 0) salah.push("Angka tidak boleh negatif.");
@@ -80,7 +91,7 @@
   }
 
   function zakatFitrah(m) {
-    var jiwa = angka(m.jiwa), hargaBeras = angka(m.hargaBeras), kg = angka(m.kgPerJiwa, 2.5);
+    var jiwa = angka(m.jiwa), hargaBeras = angka(m.hargaBeras), kg = desimal(m.kgPerJiwa, 2.5);
     var salah = [], catatan = [];
     if (jiwa <= 0) salah.push("Isi jumlah jiwa.");
     if (hargaBeras < 0 || kg <= 0) salah.push("Angka tidak valid.");
@@ -95,7 +106,7 @@
 
   // jenis: gandum | jewawut | kurma | kismis | lain
   function zakatPertanian(m) {
-    var kg = angka(m.hasilKg), sha = angka(m.shaKg, SHA_BAWAAN);
+    var kg = angka(m.hasilKg), sha = desimal(m.shaKg, SHA_BAWAAN);
     var berbiaya = m.berbiaya === true || m.berbiaya === "ya";
     var jenis = ["gandum", "jewawut", "kurma", "kismis"].indexOf(m.jenis) >= 0 ? m.jenis : "lain";
     var salah = [], catatan = [];
@@ -118,7 +129,7 @@
 
   // Infak sunnah dari penghasilan. Bukan zakat; besarnya pilihan sendiri.
   function infakPenghasilan(m) {
-    var gaji = angka(m.penghasilan), persen = angka(m.persen, NaN);
+    var gaji = angka(m.penghasilan), persen = desimal(m.persen, NaN);
     var salah = [], catatan = [];
     if (gaji <= 0) salah.push("Isi penghasilan per bulan.");
     if (!(persen > 0)) salah.push("Pilih atau isi persen infak.");
